@@ -267,6 +267,25 @@ jobs:
       - name: Example displayX2_rtic4b
         run: cargo  build --manifest-path  ${{ matrix.stg }}/Cargo.toml  --release --target ${{ matrix.trg }} --features ${{ matrix.hal }},${{ matrix.mcu }} --example displayX2_rtic4b
 
+
+      #####  project examples    #####
+
+      - name: Example temperature-display
+        run: cargo  build --manifest-path  ${{ matrix.stg }}/Cargo.toml  --release --target ${{ matrix.trg }} --features ${{ matrix.hal }},${{ matrix.mcu }} --example temperature-display
+
+      - name: Example temp-humidity-display_aht10
+        run: cargo  build --manifest-path  ${{ matrix.stg }}/Cargo.toml  --release --target ${{ matrix.trg }} --features ${{ matrix.hal }},${{ matrix.mcu }} --example temp-humidity-display aht10
+
+      - name: Example temp-humidity-display_aht20
+        run: cargo  build --manifest-path  ${{ matrix.stg }}/Cargo.toml  --release --target ${{ matrix.trg }} --features ${{ matrix.hal }},${{ matrix.mcu }} --example temp-humidity-display aht20
+
+      - name: Example temp-humidity-display_htu2
+        run: cargo  build --manifest-path  ${{ matrix.stg }}/Cargo.toml  --release --target ${{ matrix.trg }} --features ${{ matrix.hal }},${{ matrix.mcu }} --example temp-humidity-display htu2
+
+      - name: Example temp-humidity-display_hdc1080
+        run: cargo  build --manifest-path  ${{ matrix.stg }}/Cargo.toml  --release --target ${{ matrix.trg }} --features ${{ matrix.hal }},${{ matrix.mcu }} --example temp-humidity-display hdc1080
+
+ 
   ###############################################################################
   ###############################################################################
   ###############################################################################
@@ -540,7 +559,8 @@ jobs:
     strategy:
       matrix:
 
-        eg: [iaq_ens160aht21_display, temperature-display_4jst, temperature-display_no-rtic]
+        eg: [temperature-display temp-humidity-display]
+        # temp-humidity-display needs sensor arg
 
         brd: [bluepill, blackpill-stm32f401, weact-stm32g474, devEBox-stm32h750]
 
