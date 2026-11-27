@@ -7,25 +7,11 @@ use panic_halt as _;
 
 //   //////////////////////////////////////////////////////////////////////
 
-//pub use  crate::setup_all_ALL::*;
-
-#[cfg(feature = "stm32f0xx")]
-pub use  crate::setup_all_stm32f0xx::*;
-
 #[cfg(feature = "stm32f1xx")]
-pub use  crate::setup_all_stm32f1xx::*;
-
-#[cfg(feature = "stm32f3xx")]
-pub use  crate::setup_all_stm32f3xx::*;
+pub use  crate::setup_all_stm32f1xx::*;  // setup_all_stm32f1xx exports  stm32f1xx_hal as mcu_hal  and   mcu_hal::hal as eh
 
 #[cfg(feature = "stm32f4xx")]
 pub use  crate::setup_all_stm32f4xx::*;
-
-#[cfg(feature = "stm32f7xx")]
-pub use  crate::setup_all_stm32f7xx::*;
-
-#[cfg(feature = "stm32g0xx")]
-pub use  crate::setup_all_stm32g0xx::*;
 
 #[cfg(feature = "stm32g4xx")]
 pub use  crate::setup_all_stm32g4xx::*;
@@ -33,15 +19,10 @@ pub use  crate::setup_all_stm32g4xx::*;
 #[cfg(feature = "stm32h7xx")]
 pub use  crate::setup_all_stm32h7xx::*;
 
-#[cfg(feature = "stm32l0xx")]
-pub use  crate::setup_all_stm32l0xx::*;
-
-#[cfg(feature = "stm32l1xx")]
-pub use  crate::setup_all_stm32l1xx::*;
-
-#[cfg(feature = "stm32l4xx")]
-pub use  crate::setup_all_stm32l4xx::*;
-
+//   //////////////////////////////////////////////////////////////////////
+pub use  eh::delay::DelayNs;
+pub use  eh::digital::OutputPin;
+pub mod led;   // has trait and default impl
 
 //   //////////////////////////////////////////////////////////////////////
 
