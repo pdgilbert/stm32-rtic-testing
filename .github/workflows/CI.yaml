@@ -205,9 +205,6 @@ jobs:
       - name: Example ina219_rtic
         run: cargo  build --manifest-path  ${{ matrix.stg }}/Cargo.toml  --release --target ${{ matrix.trg }} --features ${{ matrix.hal }},${{ matrix.mcu }} --example ina219_rtic
 
-      - name: Example display_stuff_rtic0
-        run: cargo  build --manifest-path  ${{ matrix.stg }}/Cargo.toml  --release --target ${{ matrix.trg }} --features ${{ matrix.hal }},${{ matrix.mcu }} --example display_stuff_rtic0
-
       - name: Example display_stuff_rtic
         run: cargo  build --manifest-path  ${{ matrix.stg }}/Cargo.toml  --release --target ${{ matrix.trg }} --features ${{ matrix.hal }},${{ matrix.mcu }} --example display_stuff_rtic
 
@@ -360,7 +357,7 @@ jobs:
   ###############################################################################
 
   I2cBusNotSharedExamples:
-    name: ExD
+    name: ExN
     runs-on: ubuntu-latest
     continue-on-error: true
     strategy:
@@ -368,7 +365,7 @@ jobs:
 
         eg: [adc_dma, display_stuff_rtic, gps_rw_rtic,
              aht10-aht30_rtic, htu2xd_rtic, aht10_rtic, ina219_rtic, battery_monitor_ads1015_rtic,
-             resource-user-struct, blink_rtic, dht_rtic, schedule, display_stuff_rtic0, serial-dma,
+             resource-user-struct, blink_rtic, dht_rtic, schedule, display_stuff_rtic, serial-dma,
              display_stuff_rtic_rcd]
 
         brd: [bluepill, blackpill-stm32f401, weact-stm32g474, devEBox-stm32h750]
@@ -426,7 +423,7 @@ jobs:
   ###############################################################################
 
   I2cSharedBusExamples:
-    name: ExI
+    name: ExS
     runs-on: ubuntu-latest
     continue-on-error: true
     strategy:
@@ -489,7 +486,7 @@ jobs:
   ###############################################################################
 
   displayX2Examples:
-    name: ExR
+    name: ExX
     runs-on: ubuntu-latest
     continue-on-error: true
     strategy:

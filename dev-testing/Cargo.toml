@@ -124,7 +124,6 @@ embedded-ccs811 = { git = "https://github.com/eldruin/embedded-ccs811-rs" }
 #shtcx         =  { git = "https://github.com/dbrgn/shtcx-rs" } #  eh 1.0
 #
 
-# None of these are  eh 1.0
 ##htu2xd           = { git = "https://github.com/samcrow/HTU2XD" }  # 0.2.4
 htu21df-sensor     = "0.1.4"
 ##htu21df-sensor     = { git = "https://gitlab.com/phgsng/htu21df-sensor" }  # eh 0.2
