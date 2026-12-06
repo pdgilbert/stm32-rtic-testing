@@ -350,12 +350,24 @@ path = "examples/misc/display_stuff_rtic_share.rs"
 # ##################  examples/projects ################## 
 
 [[example]]
-name = "temp-humidity-display"
-path = "examples/projects/temp-humidity-display.rs"
-
-[[example]]
 name = "temperature-display"
 path = "examples/projects/temperature-display.rs"
+
+[[example]]
+name = "temp-humidity-display_aht10"
+path = "examples/projects/temp-humidity-display_aht10.rs"
+
+[[example]]
+name = "temp-humidity-display_aht20"
+path = "examples/projects/temp-humidity-display_aht20.rs"
+
+[[example]]
+name = "temp-humidity-display_hdc1080"
+path = "examples/projects/temp-humidity-display_hdc1080.rs"
+
+[[example]]
+name = "temp-humidity-display_htu2"
+path = "examples/projects/temp-humidity-display_htu2.rs"
 
 
 # ################## examples/displayX2 ##################

@@ -18,10 +18,11 @@ the physical circuit. It does not refer to software process sharing.)
 ### misc
 ### projects
 ### displayX2
+### Arbiter
 
 
 //!   Two I2c buses with one device each.  Trying RefCell::new(i2c1) but unneeded
-//! Display "stuff" on OLED with i2c.
+//! Display "stuff" on OLED SSD with i2c.
 //! Compare 
  - `display_stuff_rtic` has only the display on the i2c bus and does not share the bus.
  - `display_stuff_rtic0`  moved to display_stuff_rtic
@@ -29,6 +30,20 @@ the physical circuit. It does not refer to software process sharing.)
  - displayX2_rtic  has two displays on two i2c buses and is set up shares the buses.
  - displayX2_rtic...
 //! //! Compare also example dht_rtic and several others that read sensors and display results.
+
+## SSD Note
+
+In several examples the SSD display is set with  `DisplaySize128x32`. Different display sizes and font 
+choices can be set. These font calculations for 128x32 may be helpful if adjusting the display.
+```
+    &FONT_6X10 128 pixels/ 6 per font = 21.3 characters wide.  32/10 = 3.2 characters high
+    &FONT_5X8  128 pixels/ 5 per font = 25.6 characters wide.  32/8  =  4  characters high
+    FONT_8X13  128 pixels/ 8 per font = 16   characters wide.  32/13 = 2.5 characters high
+    FONT_9X15  128 pixels/ 9 per font = 14.2 characters wide.  32/15 = 2.  characters high
+    FONT_9X18  128 pixels/ 9 per font = 14.2 characters wide.  32/18 = 1.7 characters high
+    FONT_10X20 128 pixels/10 per font = 12.8 characters wide.  32/20 = 1.6 characters high
+```
+See https://docs.rs/embedded-graphics/0.7.1/embedded_graphics/mono_font/index.html
 
 
 ## Building

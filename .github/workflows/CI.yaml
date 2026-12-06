@@ -135,9 +135,10 @@ jobs:
             #   trg: "thumbv7em-none-eabi"
 
     steps:
-      - uses: actions/checkout@v3
-      # - uses: dtolnay/rust-toolchain@stable
-      - uses: dtolnay/rust-toolchain@nightly
+      - uses: actions/checkout@v7
+      # see https://github.com/dtolnay/rust-toolchain/
+      #          ...  rust-toolchain@ [stable nightly ]
+      - uses: dtolnay/rust-toolchain@stable
         with:
           # profile: minimal
           toolchain: nightly
@@ -163,9 +164,6 @@ jobs:
         run: cargo build   --manifest-path ${{ matrix.stg }}/Cargo.toml --no-default-features --release --target ${{ matrix.trg }} --features ${{ matrix.hal }},${{ matrix.mcu }}
 
       ##### misc  #####
-
-      - name: Example display_stuff_rtic_arbit
-        run: cargo build  --manifest-path  ${{ matrix.stg }}/Cargo.toml  --release --target ${{ matrix.trg }} --features ${{ matrix.hal }},${{ matrix.mcu }} --example display_stuff_rtic_arbit
 
       - name: Example display_stuff_rtic_share
         run: cargo build  --manifest-path  ${{ matrix.stg }}/Cargo.toml  --release --target ${{ matrix.trg }} --features ${{ matrix.hal }},${{ matrix.mcu }} --example display_stuff_rtic_share
@@ -212,9 +210,6 @@ jobs:
 
       - name: Example display_stuff_rtic
         run: cargo  build --manifest-path  ${{ matrix.stg }}/Cargo.toml  --release --target ${{ matrix.trg }} --features ${{ matrix.hal }},${{ matrix.mcu }} --example display_stuff_rtic
-
-      - name: Example ads_ina_ssd_rtic
-        run: cargo  build --manifest-path  ${{ matrix.stg }}/Cargo.toml  --release --target ${{ matrix.trg }} --features ${{ matrix.hal }},${{ matrix.mcu }} --example ads_ina_ssd_rtic
 
       - name: Example aht10-aht30_rtic
         run: cargo  build --manifest-path  ${{ matrix.stg }}/Cargo.toml  --release --target ${{ matrix.trg }} --features ${{ matrix.hal }},${{ matrix.mcu }} --example aht10-aht30_rtic
@@ -274,16 +269,25 @@ jobs:
         run: cargo  build --manifest-path  ${{ matrix.stg }}/Cargo.toml  --release --target ${{ matrix.trg }} --features ${{ matrix.hal }},${{ matrix.mcu }} --example temperature-display
 
       - name: Example temp-humidity-display_aht10
-        run: cargo  build --manifest-path  ${{ matrix.stg }}/Cargo.toml  --release --target ${{ matrix.trg }} --features ${{ matrix.hal }},${{ matrix.mcu }} --example temp-humidity-display aht10
+        run: cargo  build --manifest-path  ${{ matrix.stg }}/Cargo.toml  --release --target ${{ matrix.trg }} --features ${{ matrix.hal }},${{ matrix.mcu }} --example temp-humidity-display_aht10
 
       - name: Example temp-humidity-display_aht20
-        run: cargo  build --manifest-path  ${{ matrix.stg }}/Cargo.toml  --release --target ${{ matrix.trg }} --features ${{ matrix.hal }},${{ matrix.mcu }} --example temp-humidity-display aht20
+        run: cargo  build --manifest-path  ${{ matrix.stg }}/Cargo.toml  --release --target ${{ matrix.trg }} --features ${{ matrix.hal }},${{ matrix.mcu }} --example temp-humidity-display_aht20
 
       - name: Example temp-humidity-display_htu2
-        run: cargo  build --manifest-path  ${{ matrix.stg }}/Cargo.toml  --release --target ${{ matrix.trg }} --features ${{ matrix.hal }},${{ matrix.mcu }} --example temp-humidity-display htu2
+        run: cargo  build --manifest-path  ${{ matrix.stg }}/Cargo.toml  --release --target ${{ matrix.trg }} --features ${{ matrix.hal }},${{ matrix.mcu }} --example temp-humidity-display_htu2
 
       - name: Example temp-humidity-display_hdc1080
-        run: cargo  build --manifest-path  ${{ matrix.stg }}/Cargo.toml  --release --target ${{ matrix.trg }} --features ${{ matrix.hal }},${{ matrix.mcu }} --example temp-humidity-display hdc1080
+        run: cargo  build --manifest-path  ${{ matrix.stg }}/Cargo.toml  --release --target ${{ matrix.trg }} --features ${{ matrix.hal }},${{ matrix.mcu }} --example temp-humidity-display_hdc1080
+
+ 
+      #####  arbiter examples    #####
+
+      - name: Example display_stuff_rtic_arbit
+        run: cargo build  --manifest-path  ${{ matrix.stg }}/Cargo.toml  --release --target ${{ matrix.trg }} --features ${{ matrix.hal }},${{ matrix.mcu }} --example display_stuff_rtic_arbit
+
+      - name: Example ads_ina_ssd_rtic
+        run: cargo  build --manifest-path  ${{ matrix.stg }}/Cargo.toml  --release --target ${{ matrix.trg }} --features ${{ matrix.hal }},${{ matrix.mcu }} --example ads_ina_ssd_rtic
 
  
   ###############################################################################
@@ -297,11 +301,7 @@ jobs:
     strategy:
       matrix:
 
-        eg: [display_stuff_rtic_arbit, display_stuff_rtic_share]
-
-        # temp-humidity-display is tested in CI blocks for MCUs but not in this
-        # eg matrix because the feature indicating the sensor needs to be set.
-        #   mlx9064x,  aht20-display-nodelay,   #ad9833-midi-player,
+        eg: [display_stuff_rtic_share, ]
 
         brd: [bluepill, blackpill-stm32f401, weact-stm32g474, devEBox-stm32h750]
         # matrix expansion cannot exced 256
@@ -330,9 +330,9 @@ jobs:
             trg: "thumbv7em-none-eabihf"
 
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v7
       # previously  uses: actions-rs/toolchain@v1
-      - uses: dtolnay/rust-toolchain@nightly
+      - uses: dtolnay/rust-toolchain@stable
         with:
           # profile: minimal
           toolchain: nightly
@@ -366,7 +366,7 @@ jobs:
     strategy:
       matrix:
 
-        eg: [adc_dma, display_stuff_rtic, ads_ina_ssd_rtic, gps_rw_rtic,
+        eg: [adc_dma, display_stuff_rtic, gps_rw_rtic,
              aht10-aht30_rtic, htu2xd_rtic, aht10_rtic, ina219_rtic, battery_monitor_ads1015_rtic,
              resource-user-struct, blink_rtic, dht_rtic, schedule, display_stuff_rtic0, serial-dma,
              display_stuff_rtic_rcd]
@@ -397,8 +397,8 @@ jobs:
             trg: "thumbv7em-none-eabihf"
 
     steps:
-      - uses: actions/checkout@v3
-      - uses: dtolnay/rust-toolchain@nightly
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
         with:
           # profile: minimal
           toolchain: nightly
@@ -434,10 +434,6 @@ jobs:
 
         eg: [battery_monitor_ads1015_rtic_dma, ccs811-co2-voc]
 
-        # temp-humidity-display is tested in CI blocks for MCUs but not in this
-        # eg matrix because the feature indicating the sensor needs to be set.
-        #   mlx9064x,  aht20-display-nodelay,   #ad9833-midi-player,
-
         brd: [bluepill, blackpill-stm32f401, weact-stm32g474, devEBox-stm32h750]
 
         # NB sections in brd above must be one-to-one with brd: below or matrix is messed up
@@ -464,8 +460,8 @@ jobs:
             trg: "thumbv7em-none-eabihf"
 
     steps:
-      - uses: actions/checkout@v3
-      - uses: dtolnay/rust-toolchain@nightly
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
         with:
           # profile: minimal
           toolchain: nightly
@@ -525,8 +521,8 @@ jobs:
             trg: "thumbv7em-none-eabihf"
 
     steps:
-      - uses: actions/checkout@v3
-      - uses: dtolnay/rust-toolchain@nightly
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
         with:
           # profile: minimal
           toolchain: nightly
@@ -559,8 +555,9 @@ jobs:
     strategy:
       matrix:
 
-        eg: [temperature-display temp-humidity-display]
-        # temp-humidity-display needs sensor arg
+        eg: [temperature-display ,
+          temp-humidity-display_aht10, temp-humidity-display_aht20, 
+          temp-humidity-display_hdc1080, temp-humidity-display_htu2]
 
         brd: [bluepill, blackpill-stm32f401, weact-stm32g474, devEBox-stm32h750]
 
@@ -587,8 +584,69 @@ jobs:
             trg: "thumbv7em-none-eabihf"
 
     steps:
-      - uses: actions/checkout@v3
-      - uses: dtolnay/rust-toolchain@nightly
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          # profile: minimal
+          toolchain: nightly
+          target: ${{ matrix.trg }}
+
+      - name: Configure caching
+        uses: actions/cache@v3
+        with:
+          key: ${{ matrix.brd }}
+          path: |
+            ${{ env.HOME }}/.cargo
+            target
+
+      - name: tree
+        run: cargo tree  --manifest-path dev-testing/Cargo.toml
+
+      - name: Build
+        run: cargo build   --manifest-path dev-testing/Cargo.toml --no-default-features --release --target ${{ matrix.trg }} --features ${{ matrix.hal }},${{ matrix.mcu }}
+
+      - name: Build example
+        run: cargo build  --manifest-path  dev-testing/Cargo.toml  --release --target ${{ matrix.trg }} --features ${{ matrix.hal }},${{ matrix.mcu }} --example ${{ matrix.eg }}
+
+  ###############################################################################
+  ###############################################################################
+
+  ArbitExamples:
+    name: ExA
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    strategy:
+      matrix:
+
+        eg: [display_stuff_rtic_arbit, ads_ina_ssd_rtic]
+
+        brd: [bluepill, blackpill-stm32f401, weact-stm32g474, devEBox-stm32h750]
+
+        include:
+          - brd: "bluepill"
+            mcu: stm32f103
+            hal: "stm32f1xx"
+            trg: "thumbv7m-none-eabi"
+          - brd: "blackpill-stm32f401"
+            mcu: stm32f401
+            hal: "stm32f4xx"
+            trg: "thumbv7em-none-eabihf"
+          # - brd: "discovery-stm32f303"
+          #   mcu: stm32f303xc
+          #   hal: "stm32f3xx"
+          #   trg: "thumbv7em-none-eabihf"
+          - brd: "weact-stm32g474"
+            mcu: stm32g474xE
+            hal: "stm32g4xx"
+            trg: "thumbv7em-none-eabihf"
+          - brd: "devEBox-stm32h750"
+            mcu: stm32h750
+            hal: "stm32h7xx"
+            trg: "thumbv7em-none-eabihf"
+
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
         with:
           # profile: minimal
           toolchain: nightly

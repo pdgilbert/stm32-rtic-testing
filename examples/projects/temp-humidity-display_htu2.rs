@@ -1,39 +1,9 @@
-//  THIS IS NOT USING DelayNs yet
+//  One example, `temp-humidity-display` previously took and a feature setting to choose the sensor.
+//  It is now divided into 4 examples, one for each sensor aht10, aht20, hdc1080, and htu2.
+//  See `temp-humidity-display_aht10` for more complete documentation.
+//  Compare also htu2xd-display.rs,  htu2xd_rtic.rs,
+//! aht10_rtic, ina219-display, hdc1080-display, htu2xd_rtic, and xca9548a which is not rtic and others. 
 
-//  CONSIDER USING ALT_DELAY OR
-//  CONSIDER SPLITTING INTO SEPARATE VERSIONS FOR EACH SENSOR
-//   COMPARE misc-i2c-drivers/htu2xd-display.rs  rtic/htu2xd_rtic.rs
-//  AND OTHERS
-
-//  Compare xca9548a which is not rtic
-
-//! Compile with feature hdc1080, or aht10, or aht20, or htu2.
-//! eg build
-//!   cargo build --no-default-features --target $TARGET --features $MCU,$HAL,aht10 --example temp-humidity-display
-//! 
-//! or eg run
-//!   export INTERFACE=stlink-v2;  openocd -f interface/$INTERFACE.cfg -f target/$PROC.cfg 
-//! and in another window do
-//!   cargo  run --target $TARGET --features $HAL,$MCU,aht10 --example temp-humidity-display  --release
-//!
-//!
-//! Feb 11, 2023 - This compiles and loads (--release) on bluepill and blackpill stm32f401 
-//!                    for sensors hdc1080, aht10, and htu2xd.
-//!                    with sensor on i2c1 and ssd1306 and ina219 on shared bus i2c2.
-//!                    Note: some testing with font ascii::FONT_6X10 and some with iso_8859_1::FONT_9X15
-//!              Run testing on bluepill  (scl,sda) i2c1 on (PB8,PB9) and i2c2 on (PB10,PB11).
-//!                    with aht10:   works on probe and battery
-//!                    with htu2xd:  fails initializing the sensor.
-//!                    with hdc1080: works with probe. Unstable and RH reading bad with battery.
-//! 
-//!              Run testing on blackpill stm32f401 i2c1 on (PB8,PB9) and i2c2 on (PB10,PB3).
-//!                    with aht10: works on probe, battery
-//!                    with htu2xd:  fails initializing the sensor. (previously have noticed this sensor can
-//!                        get in state where power down is needed, but that no longer seems to help.
-//!                        Consider software reset of writing registers? Possible htu2xd crate bug.)
-//!                    with hdc1080: works with probe and with battery. (and wwith battery charging)
-//!
-//! 
 //! TO DO
 //!  -Need error handling for init (and reset for htu2dx?).
 //!  -Need better error handling when sensor signal is missed. (ie recover rather than crash)
@@ -42,31 +12,6 @@
 //!  -The ina219 power usage NEEDS CALIBRATION.
 //!  -Need to test more with solar power and adjust rtic sleep to check run time possibilities.
 //! 
-//!
-//!       Note that battery current will only be non-zero when running on battery.
-//!       It is zero when running on the probe.             
-//! 
-//! This example reads temperature and humidity from a sensor and display on an OLED SSD1306 display.
-//! The current to/from the battery is also measured and displayed on SSD1306 with shared bus i2c2.
-//! A TP5000 module or similar can receive power from a solar panel or usb charger. Its output
-//! attaches to the MCU and other modules, and to the battery through the ina219 measurement.
-//! The TP5000 module should be configured for the battery chemistry.
-//! 
-//! The SSD1306 display and the ina219 (https://www.ti.com/product/INA219) battery monitoring are the
-//! same 12cbus. (Temp/humidity sensor htu21d's  humidity reading seems to conflict with ina219 (error 
-//! reading humidity) and AHT10 does not work with anything else on the same i2c bus so having display
-//! and ina219 together on one bus is for future considerations.)
-
-//! Compare examples aht10_rtic, ina219-display, hdc1080-display, htu2xd_rtic, xca9548a. 
-//! Blink (onboard) LED with short pulse every read.
-//! On startup the LED is set on for a second in the init process.
-//! One main processe is scheduled. It reads the sensor and spawns itself to run after a delay.
-//! It also spawns a `blink` process that turns the led on and schedules another process to turn it off.
-
-//!  Blackpill stm32f401 test wiring see  src/setup_all_stm32f4xx.rs
-//! 
-//!       This example has a  workaround for SSD1306  text_style.
-//!
 
 #![deny(unsafe_code)]
 #![no_std]
@@ -78,6 +23,8 @@ use panic_semihosting as _;
 
 #[cfg(not(debug_assertions))]
 use panic_halt as _;
+
+use embedded_hal::delay::DelayNs;
 
 use rtic::app;
 use rtic_monotonics::systick_monotonic;
@@ -102,7 +49,7 @@ mod app {
     use rtic_monotonics::systick::prelude::*;
 
     // Note that hprintln is for debugging with usb probe and semihosting. 
-    // It needs semihosting, which CAUSES BATTERY OPERATION TO STALL.
+    // It needs semihosting, but semihosting CAUSES BATTERY OPERATION TO STALL.
     //use cortex_m_semihosting::{debug, hprintln};
     //use cortex_m_semihosting::{hprintln};
     
@@ -142,42 +89,6 @@ mod app {
 
     //////////////////////////////////////////////////////////////////
 
-
-    #[cfg(feature = "hdc1080")]
-    use embedded_hdc1080_rs::{Hdc1080}; 
-
-    #[cfg(feature = "hdc1080")]
-    type SensorType = embedded_hdc1080_rs::Hdc1080<I2c1Type, Delay>;
-    //type SensorType =  embedded_hdc1080_rs::Hdc1080<shared_bus::I2cProxy<'static,  Mutex<RefCell<I2c1Type>>>, DelayType>;
-
-    #[cfg(feature = "hdc1080")]
-    type  SensorRcdType = embedded_hdc1080_rs::Hdc1080<RefCellDevice<'static, I2c1Type>, Delay>;
-
-//SENSOR AND INA USE SAME I2C WHICH THUS NEEDS TO BE IN A REFCELL
-use core::borrow::BorrowMut;  // bring trait is in scope
-
-    #[cfg(feature = "hdc1080")]
-    impl TempHumSensor for SensorRcdType {   // for  SensorType ?
-        fn read_th(&mut self) -> (i32, u8) {
-           let (t, rh) = match self.borrow_mut().read() {  // .borrow_mut() extracts from RefCell
-               Ok((t, rh))     =>((10.0 * t) as i32, rh as u8),
-               Err(_e)        => ( -4090, 255)  //supply default values that should be clearly bad
-           };
-           (t, rh)
-        }
-        fn init(&mut self) -> Result<(),()> {
-           self.borrow_mut().init().unwrap();              // CONSIDER HANDLING OR RETURN ERROR HERE
-           Ok(())
-        } 
-
-        fn init_message(&mut self, display: & mut DisplayType) -> () {
-           show_message("temp-humidity \nhdc1080", display)
-        } 
-    }
-
-
-
-    #[cfg(feature = "htu2")]
     use htu21df_sensor::{Sensor}; 
     //use htu2xd::{Htu2xd, Reading};   //, Resolution
 
@@ -186,11 +97,8 @@ use core::borrow::BorrowMut;  // bring trait is in scope
     
     //Workaround. This needs a new struct because channel is not part of the Htu2xd structure
 
-    #[cfg(feature = "htu2")]
     pub struct SensorType { dev: SensorDev, ch: I2c1Type, delay: Delay}
 
-
-    #[cfg(feature = "htu2")]
     impl TempHumSensor for SensorType {
         fn read_th(&mut self) -> (i32, u8) {
             let t = self.dev.read_temperature_blocking(&mut self.ch);
@@ -240,79 +148,7 @@ use core::borrow::BorrowMut;  // bring trait is in scope
     }
 
 
-    #[cfg(feature = "aht10")]
-    use aht10::AHT10;
-
-    #[cfg(feature = "aht10")]
-    type SensorType = AHT10<I2c1Type, Delay>;
-
-    #[cfg(feature = "aht10")]
-    type  SensorRcdType = AHT10<RefCellDevice<'static, I2c1Type>, Delay>;
-
-    #[cfg(feature = "aht10")]
-    impl TempHumSensor for SensorRcdType {
-        fn read_th(&mut self) -> (i32, u8) {
-            // sensor returns f32 with several decimal places but f32 makes code too large to load on bluepill.
-            // 10 * deg C to give one decimal place. (10.0 * t.celsius()) as i32
-            let (rh, t) = match self.read() { //return order must be re-arranged
-                Ok((rh, t))  =>  (rh.rh() as u8,  (10.0 * t.celsius()) as i32), 
-                Err(_e)      =>  {//hprintln!("sensor Error {:?}", e); 
-                                  //panic!("Error reading sensor")
-                                  (255, -4090)  //supply default values that should be clearly bad
-                                 },
-            };
-            (t, rh)
-        }
-
-        fn init_message(&mut self, display: & mut DisplayType) -> () {
-           show_message("temp-humidity \nAHT10", display)
-        } 
-    }
-
-
-    #[cfg(feature = "aht20")]
-    use aht20::Aht20;
-
-    #[cfg(feature = "aht20")]
-    type SensorType = Aht20<I2c1Type, Delay>;
-
-    #[cfg(feature = "aht20")]
-    type  SensorRcdType = Aht20<RefCellDevice<'static, I2c1Type>, Delay>;
-
-    #[cfg(feature = "aht20")]
-    impl TempHumSensor for SensorType {
-        fn read_th(&mut self) -> (i32, u8) {
-            // sensor returns f32 with several decimal places but f32 makes code too large to load on bluepill.
-            // 10 * deg C to give one decimal place. (10.0 * t.celsius()) as i32
-            let (rh, t) = match self.read() { //return order must be re-arranged
-                Ok((rh, t))  =>  (rh.rh() as u8,  (10.0 * t.celsius()) as i32), 
-                Err(_e)      =>  {//hprintln!("sensor Error {:?}", e); 
-                                  //panic!("Error reading sensor")
-                                  (255, -4090)  //supply default values that should be clearly bad
-                                 },
-            };
-            (t, rh)
-        }
-        //fn new(i: I2c1Type, d: Delay) -> Self {
-        //    Aht20::new(i, d).expect("sensor failed")
-        //}
-
-        fn init_message(&mut self, display: & mut DisplayType) -> () {
-           show_message("temp-humidity \nAHT20", display)
-        } 
-    }
-
-
     /////////////////////  ssd
-
-    // See https://docs.rs/embedded-graphics/0.7.1/embedded_graphics/mono_font/index.html
-    // DisplaySize128x32:
-    //    &FONT_6X10 128 pixels/ 6 per font = 21.3 characters wide.  32/10 = 3.2 characters high
-    //    &FONT_5X8  128 pixels/ 5 per font = 25.6 characters wide.  32/8  =  4  characters high
-    //    FONT_8X13  128 pixels/ 8 per font = 16   characters wide.  32/13 = 2.5 characters high
-    //    FONT_9X15  128 pixels/ 9 per font = 14.2 characters wide.  32/15 = 2.  characters high
-    //    FONT_9X18  128 pixels/ 9 per font = 14.2 characters wide.  32/18 = 1.7 characters high
-    //    FONT_10X20 128 pixels/10 per font = 12.8 characters wide.  32/20 = 1.6 characters high
     
     type  DisplaySize = ssd1306::prelude::DisplaySize128x32;
 
