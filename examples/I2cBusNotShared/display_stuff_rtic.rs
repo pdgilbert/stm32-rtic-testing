@@ -1,10 +1,6 @@
-//!   Two I2c buses with one device each.  Trying RefCell::new(i2c1) but unneeded
 //! Display "stuff" on OLED with i2c.
-//! Compare 
-//!   display_stuff_rtic0 has only the display on the i2c bus and does not share the bus.
-//!   display_stuff_rtic  has only the display on the i2c bus but is set up to share the bus.
-//!   displayX2_rtic  has two displays on two i2c buses and is set up shares the buses.
 //! 
+//! See README for a comparison of examples.
 //! Compare also example dht_rtic and several others that read sensors and display results.
 //! 
 //! Blink (onboard) LED with short pulse very read.
@@ -58,19 +54,13 @@ mod app {
 
     use ssd1306::{mode::BufferedGraphicsMode, prelude::*, I2CDisplayInterface, Ssd1306};
 
-    use core::mem::MaybeUninit;
-
     const READ_INTERVAL: u32 = 10;  // used as seconds
     const BLINK_DURATION: u32 = 20;  // used as milliseconds
 
     use stm32_rtic_testing_of_examples::setup;
     use stm32_rtic_testing_of_examples::
-                         setup::{MONOCLOCK, I2c1Type, LED, LedType,}; // prelude::*, I2c};
+                         setup::{MONOCLOCK, I2c1Type, LED, LedType,};
 
-
-    use core::cell::RefCell;
-    //use embedded_hal_bus::i2c::RefCellDevice;
-    use cortex_m::interrupt::Mutex;
 
 
     fn show_display<S>(
@@ -110,12 +100,7 @@ mod app {
 
 
     ////////////////////////////////////////////////////////////////////////////////////
-
- //NOT USING SHARED_BUS?? where does this come from?
- //   pub type DisplayType = Ssd1306<I2CInterface<shared_bus::I2cProxy<'static,  Mutex<RefCell<I2c1Type>>>>, 
- //                         ssd1306::prelude::DisplaySize128x64, 
- //                         BufferedGraphicsMode<DisplaySize128x64>>;
-    pub type DisplayType = Ssd1306<I2CInterface<Mutex<RefCell<I2c1Type>>>, 
+    pub type DisplayType = Ssd1306<I2CInterface<I2c1Type>, 
                           ssd1306::prelude::DisplaySize128x64, 
                           BufferedGraphicsMode<DisplaySize128x64>>;
     #[shared]
@@ -125,9 +110,7 @@ mod app {
 
     #[local]
     struct Local {
-        //display:  Ssd1306<I2CInterface<RefCellDevice<I2c1Type>>, 
         display: DisplayType,
-        //i2c: &'static mut I2CBus,
         //text_style: TextStyle,
         //text_style: MonoTextStyle<'static, BinaryColor>,
         // see https://github.com/jamwaffles/ssd1306/issues/164
@@ -136,32 +119,17 @@ mod app {
 
     ////////////////////////////////////////////////////////////////////////////////////
 
-//    //#[init]
-//    #[init(local=[
-//        // Task local initialized resources are static
-//        // Here we use MaybeUninit to allow for initialization in init()
-//        // This enables its usage in driver initialization
-//        i2c1_rcd: MaybeUninit<RefCellDevice<I2c1Type>> = MaybeUninit::uninit()
-//    ])]
-    #[init()]
+    #[init]
     fn init(cx: init::Context) -> (Shared, Local ) {
        Mono::start(cx.core.SYST, MONOCLOCK);
 
-       hprintln!("display_stuff_rtic example");
+       hprintln!("display_stuff_rtic0 example");
 
        let (i2c1, mut led) = setup::i2c_led_from_dp(cx.device);
 
        led.on();
-use core::cell::RefCell;
-use embedded_hal_bus::i2c::RefCellDevice;
 
-       //let i2c1_rc: RefCell<'static, I2c1Type>   = RefCell::new(i2c1);
-       let i2c1_rc   = RefCell::new(i2c1);
-       let i2c1_rcd  = RefCellDevice::new(&i2c1_rc); 
-       
-  //     let manager: &'static _ = shared_bus::new_cortexm!(I2c1Type = i2c1).unwrap(); 
-  //     let interface = I2CDisplayInterface::new(manager.acquire_i2c()); //default address 0x3C  alt address 0x3D
-       let interface = I2CDisplayInterface::new(i2c1_rcd, 0x3C); //default address 0x3C  alt address 0x3D
+       let interface = I2CDisplayInterface::new(i2c1); //default address 0x3C  alt address 0x3D
 
        let text_style = MonoTextStyleBuilder::new().font(&FONT).text_color(BinaryColor::On).build();
 

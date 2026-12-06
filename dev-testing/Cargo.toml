@@ -126,7 +126,7 @@ embedded-ccs811 = { git = "https://github.com/eldruin/embedded-ccs811-rs" }
 
 # None of these are  eh 1.0
 ##htu2xd           = { git = "https://github.com/samcrow/HTU2XD" }  # 0.2.4
-#htu21df-sensor     = "0.1.4"
+htu21df-sensor     = "0.1.4"
 ##htu21df-sensor     = { git = "https://gitlab.com/phgsng/htu21df-sensor" }  # eh 0.2
 
 
@@ -220,8 +220,8 @@ panic-halt           = { version = ">=0.2.0" }
 # On cortexM0 devices (stm32f0xx, stm32g0xx and stm32l0xx) rtic needs "thumbv6-backend" and "portable-atomic"
 #stm32f0xx = ["stm32f0xx-hal/rt" , "shared-bus-rtic"]
 stm32f0xx = ["stm32f0xx-hal/rt", "rtic/thumbv6-backend", "rtic-monotonics", "portable-atomic"]
-stm32f1xx = ["stm32f1xx-hal",    "rtic/thumbv7-backend", "rtic-monotonics" ]
-stm32f3xx = ["stm32f3xx-hal/rt", "rtic/thumbv7-backend", "rtic-monotonics" ]
+stm32f1xx = ["stm32f1xx-hal",    "rtic/thumbv7-backend", "rtic-monotonics", "rtic-sync" ]
+stm32f3xx = ["stm32f3xx-hal/rt", "rtic/thumbv7-backend", "rtic-monotonics", "rtic-sync" ]
 #stm32f4xx = ["stm32f4xx-hal/rt","rtic/thumbv7-backend", "dwt-systick-monotonic"]
 stm32f4xx = ["stm32f4xx-hal",    "rtic/thumbv7-backend", "rtic-monotonics", "rtic-sync" ] 
 stm32f7xx = ["stm32f7xx-hal/rt", "rtic/thumbv7-backend", "rtic-monotonics" ]
@@ -269,22 +269,7 @@ async     = []
 
 ## example sections are needed because examples are organized in subdirectories under examples/
 
-# examples/drivers-examples
-
-[[example]]
-name = "ccs811-gas-voc-hdc2080-display"
-path = "examples/driver-examples/ccs811-gas-voc-hdc2080-display.rs"
-
-[[example]]
-name = "ccs811-gas-voc-usart-logger"
-path = "examples/driver-examples/ccs811-gas-voc-usart-logger.rs"
-
-[[example]]
-name = "iaq-core-c-gas-voc-usart-logger"
-path = "examples/driver-examples/iaq-core-c-gas-voc-usart-logger.rs"
-
-
-# examples/I2cBusNotShared   (formerly mostly from rtic)
+# ##################  examples/I2cBusNotShared ################## 
 
 [[example]]
 name = "blink_rtic"
@@ -307,16 +292,8 @@ name = "dht_rtic"
 path = "examples/I2cBusNotShared/dht_rtic.rs"
 
 [[example]]
-name = "aht10_rtic"
-path = "examples/I2cBusNotShared/aht10_rtic.rs"
-
-[[example]]
 name = "htu2xd_rtic"
 path = "examples/I2cBusNotShared/htu2xd_rtic.rs"
-
-[[example]]
-name = "display_stuff_rtic0"
-path = "examples/I2cBusNotShared/display_stuff_rtic0.rs"
 
 [[example]]
 name = "display_stuff_rtic"
@@ -331,16 +308,8 @@ name = "battery_monitor_ads1015_rtic"
 path = "examples/I2cBusNotShared/battery_monitor_ads1015_rtic.rs"
 
 [[example]]
-name = "ads_ina_ssd_rtic"
-path = "examples/I2cBusNotShared/ads_ina_ssd_rtic.rs"
-
-[[example]]
 name = "ina219_rtic"
 path = "examples/I2cBusNotShared/ina219_rtic.rs"
-
-[[example]]
-name = "displayX2_rtic"
-path = "examples/I2cBusNotShared/displayX2_rtic.rs"
 
 [[example]]
 name = "serial-dma"
@@ -351,7 +320,11 @@ name = "aht10-aht30_rtic"
 path = "examples/I2cBusNotShared/aht10-aht30_rtic.rs"
 
 
-# examples/I2cSharedBus
+# ##################  examples/I2cSharedBus ################## 
+
+[[example]]
+name = "aht10_rtic"
+path = "examples/I2cSharedBus/aht10_rtic.rs"
 
 [[example]]
 name = "battery_monitor_ads1015_rtic_dma"
@@ -361,13 +334,12 @@ path = "examples/I2cSharedBus/battery_monitor_ads1015_rtic_dma.rs"
 name = "ccs811-co2-voc"
 path = "examples/I2cSharedBus/ccs811-co2-voc.rs"
 
-
-
-# examples/misc
-
 [[example]]
-name = "display_stuff_rtic_arbit"
-path = "examples/misc/display_stuff_rtic_arbit.rs"
+name = "ccs811-gas-voc-usart-logger"
+path = "examples/I2cSharedBus/ccs811-gas-voc-usart-logger.rs"
+
+
+# ##################  examples/misc ################## 
 
 [[example]]
 name = "display_stuff_rtic_share"
@@ -375,7 +347,7 @@ path = "examples/misc/display_stuff_rtic_share.rs"
 
 
 
-# examples/projects
+# ##################  examples/projects ################## 
 
 [[example]]
 name = "temp-humidity-display"
@@ -386,7 +358,11 @@ name = "temperature-display"
 path = "examples/projects/temperature-display.rs"
 
 
-# examples/displayX2
+# ################## examples/displayX2 ##################
+
+[[example]]
+name = "displayX2_rtic"
+path = "examples/displayX2/displayX2_rtic.rs"
 
 [[example]]
 name = "displayX2_rtic1"
@@ -415,3 +391,14 @@ path = "examples/displayX2/displayX2_rtic4b.rs"
 [[example]]
 name = "displayX2_rtic5"
 path = "examples/displayX2/displayX2_rtic5.rs"
+
+# ##################  examples/Arbiter ################## 
+
+
+[[example]]
+name = "display_stuff_rtic_arbit"
+path = "examples/Arbiter/display_stuff_rtic_arbit.rs"
+
+[[example]]
+name = "ads_ina_ssd_rtic"
+path = "examples/Arbiter/ads_ina_ssd_rtic.rs"

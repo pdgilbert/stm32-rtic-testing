@@ -1,7 +1,7 @@
 pub use stm32f4xx_hal as mcu_hal;
 
 pub use mcu_hal::{
-      hal as eh,
+      hal as eh,  // use re-exported embedded-hal from here to avoid multiple versions
       pac::CorePeripherals,   //hopefully temperary, used in some examples
       pac::{Peripherals, I2C1, I2C2, USART1, USART2, SPI1, ADC1,},
       timer::{Delay as halDelay},

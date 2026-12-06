@@ -9,6 +9,28 @@ See the auto-generated menu in the github README display (above right).
 This `Rust` crate-like repository is an extract of rtic examples from
 repository `rust-integration-testing`. See there for more details.
 
+Examples with one or more I2c buses but only one device is on each bus.
+(The devices do not share the bus using different address. This has to do with
+the physical circuit. It does not refer to software process sharing.)
+
+### I2cBusNotShared
+### I2cSharedBus
+### misc
+### projects
+### displayX2
+
+
+//!   Two I2c buses with one device each.  Trying RefCell::new(i2c1) but unneeded
+//! Display "stuff" on OLED with i2c.
+//! Compare 
+ - `display_stuff_rtic` has only the display on the i2c bus and does not share the bus.
+ - `display_stuff_rtic0`  moved to display_stuff_rtic
+
+ - displayX2_rtic  has two displays on two i2c buses and is set up shares the buses.
+ - displayX2_rtic...
+//! //! Compare also example dht_rtic and several others that read sensors and display results.
+
+
 ## Building
 
 The examples can be built manually by setting one of these lines:

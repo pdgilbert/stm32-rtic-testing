@@ -15,7 +15,7 @@
 //!           with SSD1306 on i2c1 and HTU2XD on i2c2,  
 //!           with SSD1306 on i2c2 and HTU2XD on i2c1,  
 //! 
-//!             (sometimes giving panicked at 'sensor reset failed: ArbitrationLoss')
+//!             (sometimes giving panic at 'sensor reset failed: ArbitrationLoss')
 //! 
 //!          This example has a  workaround for SSD1306  text_style.
 //! 
@@ -98,25 +98,7 @@ mod app {
     use stm32_rtic_testing_of_examples::
                          setup::{MONOCLOCK, I2c1Type, I2c2Type, LED, LedType, Delay, DelayNs};
 
-    //use shared_bus::{I2cProxy};
-    use core::cell::RefCell;
-    use cortex_m::interrupt::Mutex;
 
-    ////////////////////////////////////////////////////////////////////////////////////
-    #[shared]
-    struct Shared {led: LedType}     //impl LED, would be nice
-
-    #[local]
-    struct Local {
-        //display:  Ssd1306<I2CInterface<I2cProxy<'static, Mutex<RefCell<I2c1Type>>>>,
-        display:  Ssd1306<I2CInterface<I2c1Type>,       //I2CInterface is from ssd1306::prelude
-                          ssd1306::prelude::DisplaySize128x32, 
-                          BufferedGraphicsMode<DisplaySize128x32>>,
-
-        sensor:  htu21df_sensor::Sensor<shared_bus::I2cProxy<'static,  Mutex<RefCell<I2c2Type>>>>, 
-        
-        delay:  Delay, 
-    }
     ////////////////////////////////////////////////////////////////////////////////////
 
 
@@ -178,10 +160,9 @@ mod app {
         led.off();
 
         //let manager1: &'static _ = shared_bus::new_cortexm!(I2c1Type = i2c1).unwrap(); 
-        let manager2: &'static _ = shared_bus::new_cortexm!(I2c2Type = i2c2).unwrap(); 
+        //let manager2: &'static _ = shared_bus::new_cortexm!(I2c2Type = i2c2).unwrap(); 
     
         /////////////////////   ssd
-        //let interface = I2CDisplayInterface::new(manager1.acquire_i2c());
         let interface = I2CDisplayInterface::new(i2c1); //default address 0x3C
 
         let text_style = MonoTextStyleBuilder::new().font(&FONT_10X20).text_color(BinaryColor::On).build();
@@ -201,13 +182,29 @@ mod app {
         ///////////////////// sensor
         // Start the sensor.
 
-        let sensor = Sensor::new(manager2.acquire_i2c(), Some(&mut delay)).expect("sensor init");
+        let sensor = Sensor::new(i2c2, Some(&mut delay)).expect("sensor init");
 
         Mono.delay_ms(15u32);     // Wait for the reset to finish // needed?
 
         read_and_display::spawn().unwrap();
 
         (Shared { led, },   Local {display, sensor, delay})
+    }
+
+    ////////////////////////////////////////////////////////////////////////////////////
+
+    #[shared]
+    struct Shared {led: LedType}     //impl LED, would be nice
+
+    #[local]
+    struct Local {
+        display:  Ssd1306<I2CInterface<I2c1Type>,       //I2CInterface is from ssd1306::prelude
+                          ssd1306::prelude::DisplaySize128x32, 
+                          BufferedGraphicsMode<DisplaySize128x32>>,
+
+        sensor:  htu21df_sensor::Sensor<I2c2Type>, 
+        
+        delay:  Delay, 
     }
 
     ////////////////////////////////////////////////////////////////////////////////////
