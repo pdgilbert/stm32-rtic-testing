@@ -299,8 +299,8 @@ name = "display_stuff_rtic"
 path = "examples/I2cBusNotShared/display_stuff_rtic.rs"
 
 [[example]]
-name = "display_stuff_rtic_shared_bus"
-path = "examples/I2cBusNotShared/display_stuff_rtic_shared_bus.rs"
+name = "display_stuff_rtic_rcd"
+path = "examples/I2cBusNotShared/display_stuff_rtic_rcd.rs"
 
 [[example]]
 name = "battery_monitor_ads1015_rtic"
@@ -339,11 +339,6 @@ path = "examples/I2cSharedBus/ccs811-gas-voc-usart-logger.rs"
 
 
 # ##################  examples/misc ################## 
-
-[[example]]
-name = "display_stuff_rtic_share"
-path = "examples/misc/display_stuff_rtic_share.rs"
-
 
 
 # ##################  examples/projects ################## 

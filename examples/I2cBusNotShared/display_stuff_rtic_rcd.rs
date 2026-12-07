@@ -1,3 +1,6 @@
+// THIS NOT WORKING EXAMPLE IS PROBABLY DUPLICATED BY AN X2 EXAMPLE. CHECK AND THEN REMOVE THIS.
+//   BUT ALSO LOOK THAT BLINK, ETC, IS IN X2.
+
 //! Display "stuff" on OLED with i2c.
 //! Compare 
 //!   display_stuff_rtic0 has only the display on the i2c bus and does not share the bus.
@@ -46,7 +49,7 @@ mod app {
     use crate::Mono;
     use rtic_monotonics::systick::prelude::*;
 
-    //use core::fmt::Write;
+    use core::fmt::Write;
 
     use embedded_graphics::{
         mono_font::{iso_8859_1::FONT_10X20, MonoTextStyleBuilder},  //FONT_6X10  FONT_8X13
@@ -64,7 +67,6 @@ mod app {
 
     use stm32_rtic_testing_of_examples::setup;
     use stm32_rtic_testing_of_examples::setup::{MONOCLOCK, I2cType, LED, LedType};
-
 
     use core::cell::RefCell;
     use embedded_hal_bus::i2c::RefCellDevice;
@@ -180,12 +182,13 @@ mod app {
            // workaround. build here because text_style cannot be shared
            let text_style = MonoTextStyleBuilder::new().font(&FONT_10X20).text_color(BinaryColor::On).build();
 
-           let mut lines: [heapless::String<32>; 1] = [heapless::String::new(),];
-           lines[0] = "s".into();
-           lines[1] = "t".into();
-           lines[2] = "u".into();
-           lines[3] = "f".into();
-           lines[4] = "f".into();
+           let mut lines: [heapless::String<32>; 5] = [heapless::String::new(), heapless::String::new(),
+                              heapless::String::new(), heapless::String::new(), heapless::String::new(), ];
+           write!(lines[0], "stuff").unwrap();
+           write!(lines[1], "t").unwrap();
+           write!(lines[2], "u").unwrap();
+           write!(lines[3], "f").unwrap();
+           write!(lines[4], "f").unwrap();
 
            //show_display(*cx.local.text_style, &mut cx.local.display);
            //show_display(&lines, cx.local.display);

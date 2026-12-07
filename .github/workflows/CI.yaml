@@ -157,16 +157,12 @@ jobs:
         run: cargo  tree   --manifest-path ${{ matrix.stg }}/Cargo.toml
 
       - name: old_hal_tree
-        # --manifest-path to find Caro.toml.
         run: cargo  tree   --manifest-path ${{ matrix.stg }}/Cargo.toml  -i embedded-hal@0.2.7
 
       - name: Build
         run: cargo build   --manifest-path ${{ matrix.stg }}/Cargo.toml --no-default-features --release --target ${{ matrix.trg }} --features ${{ matrix.hal }},${{ matrix.mcu }}
 
       ##### misc  #####
-
-      - name: Example display_stuff_rtic_share
-        run: cargo build  --manifest-path  ${{ matrix.stg }}/Cargo.toml  --release --target ${{ matrix.trg }} --features ${{ matrix.hal }},${{ matrix.mcu }} --example display_stuff_rtic_share
 
 
       #####  I2cBusNotShared examples   #####
@@ -208,6 +204,9 @@ jobs:
       - name: Example display_stuff_rtic
         run: cargo  build --manifest-path  ${{ matrix.stg }}/Cargo.toml  --release --target ${{ matrix.trg }} --features ${{ matrix.hal }},${{ matrix.mcu }} --example display_stuff_rtic
 
+      - name: Example display_stuff_rtic_rcd
+        run: cargo  build --manifest-path  ${{ matrix.stg }}/Cargo.toml  --release --target ${{ matrix.trg }} --features ${{ matrix.hal }},${{ matrix.mcu }} --example display_stuff_rtic_rcd
+
       - name: Example aht10-aht30_rtic
         run: cargo  build --manifest-path  ${{ matrix.stg }}/Cargo.toml  --release --target ${{ matrix.trg }} --features ${{ matrix.hal }},${{ matrix.mcu }} --example aht10-aht30_rtic
 
@@ -216,9 +215,6 @@ jobs:
 
       - name: Example ccs811-gas-voc-usart-logger
         run: cargo  build --manifest-path  ${{ matrix.stg }}/Cargo.toml  --release --target ${{ matrix.trg }} --features ${{ matrix.hal }},${{ matrix.mcu }} --example ccs811-gas-voc-usart-logger
-
-      - name: Example display_stuff_rtic_rcd
-        run: cargo  build --manifest-path  ${{ matrix.stg }}/Cargo.toml  --release --target ${{ matrix.trg }} --features ${{ matrix.hal }},${{ matrix.mcu }} --example display_stuff_rtic_rcd
 
       - name: Example serial-dma
         run: cargo  build --manifest-path  ${{ matrix.stg }}/Cargo.toml  --release --target ${{ matrix.trg }} --features ${{ matrix.hal }},${{ matrix.mcu }} --example serial-dma
@@ -290,71 +286,71 @@ jobs:
   ###############################################################################
   ###############################################################################
   ###############################################################################
-
-  MiscExamples:
-    name: ExM
-    runs-on: ubuntu-latest
-    continue-on-error: true
-    strategy:
-      matrix:
-
-        eg: [display_stuff_rtic_share, ]
-
-        brd: [bluepill, blackpill-stm32f401, weact-stm32g474, devEBox-stm32h750]
-        # matrix expansion cannot exced 256
-
-        # NB sections in brd above must be one-to-one with brd: below or matrix is messed up
-        include:
-          - brd: "bluepill"
-            mcu: stm32f103
-            hal: "stm32f1xx"
-            trg: "thumbv7m-none-eabi"
-          - brd: "blackpill-stm32f401"
-            mcu: stm32f401
-            hal: "stm32f4xx"
-            trg: "thumbv7em-none-eabihf"
-            # - brd: "discovery-stm32f303"
-            #   mcu: stm32f303xc
-            #   hal: "stm32f3xx"
-            #   trg: "thumbv7em-none-eabihf"
-          - brd: "weact-stm32g474"
-            mcu: stm32g474xE
-            hal: "stm32g4xx"
-            trg: "thumbv7em-none-eabihf"
-          - brd: "devEBox-stm32h750"
-            mcu: stm32h750
-            hal: "stm32h7xx"
-            trg: "thumbv7em-none-eabihf"
-
-    steps:
-      - uses: actions/checkout@v7
-      # previously  uses: actions-rs/toolchain@v1
-      - uses: dtolnay/rust-toolchain@stable
-        with:
-          # profile: minimal
-          toolchain: nightly
-          target: ${{ matrix.trg }}
-
-      - name: Configure caching
-        uses: actions/cache@v3
-        with:
-          key: ${{ matrix.brd }}
-          path: |
-            ${{ env.HOME }}/.cargo
-            target
-
-      - name: tree
-        # --manifest-path to find Caro.toml.
-        run: cargo tree  --manifest-path dev-testing/Cargo.toml
-
-      - name: Build
-        run: cargo build   --manifest-path dev-testing/Cargo.toml --no-default-features --release --target ${{ matrix.trg }} --features ${{ matrix.hal }},${{ matrix.mcu }}
-
-      - name: Build example
-        run: cargo build  --manifest-path  dev-testing/Cargo.toml  --release --target ${{ matrix.trg }} --features ${{ matrix.hal }},${{ matrix.mcu }} --example ${{ matrix.eg }}
-
-  ###############################################################################
-  ###############################################################################
+#
+#  MiscExamples:
+#    name: ExM
+#    runs-on: ubuntu-latest
+#    continue-on-error: true
+#    strategy:
+#      matrix:
+#
+#        eg: []
+#
+#        brd: [bluepill, blackpill-stm32f401, weact-stm32g474, devEBox-stm32h750]
+#        # matrix expansion cannot exced 256
+#
+#        # NB sections in brd above must be one-to-one with brd: below or matrix is messed up
+#        include:
+#          - brd: "bluepill"
+#            mcu: stm32f103
+#            hal: "stm32f1xx"
+#            trg: "thumbv7m-none-eabi"
+#          - brd: "blackpill-stm32f401"
+#            mcu: stm32f401
+#            hal: "stm32f4xx"
+#            trg: "thumbv7em-none-eabihf"
+#            # - brd: "discovery-stm32f303"
+#            #   mcu: stm32f303xc
+#            #   hal: "stm32f3xx"
+#            #   trg: "thumbv7em-none-eabihf"
+#          - brd: "weact-stm32g474"
+#            mcu: stm32g474xE
+#            hal: "stm32g4xx"
+#            trg: "thumbv7em-none-eabihf"
+#          - brd: "devEBox-stm32h750"
+#            mcu: stm32h750
+#            hal: "stm32h7xx"
+#            trg: "thumbv7em-none-eabihf"
+#
+#    steps:
+#      - uses: actions/checkout@v7
+#      # previously  uses: actions-rs/toolchain@v1
+#      - uses: dtolnay/rust-toolchain@stable
+#        with:
+#          # profile: minimal
+#          toolchain: nightly
+#          target: ${{ matrix.trg }}
+#
+#      - name: Configure caching
+#        uses: actions/cache@v3
+#        with:
+#          key: ${{ matrix.brd }}
+#          path: |
+#            ${{ env.HOME }}/.cargo
+#            target
+#
+#      - name: tree
+#        # --manifest-path to find Caro.toml.
+#        run: cargo tree  --manifest-path dev-testing/Cargo.toml
+#
+#      - name: Build
+#        run: cargo build   --manifest-path dev-testing/Cargo.toml --no-default-features --release --target ${{ matrix.trg }} --features ${{ matrix.hal }},${{ matrix.mcu }}
+#
+#      - name: Build example
+#        run: cargo build  --manifest-path  dev-testing/Cargo.toml  --release --target ${{ matrix.trg }} --features ${{ matrix.hal }},${{ matrix.mcu }} --example ${{ matrix.eg }}
+#
+#  ###############################################################################
+#  ###############################################################################
 
   I2cBusNotSharedExamples:
     name: ExN
@@ -363,10 +359,9 @@ jobs:
     strategy:
       matrix:
 
-        eg: [adc_dma, display_stuff_rtic, gps_rw_rtic,
+        eg: [adc_dma, display_stuff_rtic, display_stuff_rtic_rcd, gps_rw_rtic,
              aht10-aht30_rtic, htu2xd_rtic, aht10_rtic, ina219_rtic, battery_monitor_ads1015_rtic,
-             resource-user-struct, blink_rtic, dht_rtic, schedule, display_stuff_rtic, serial-dma,
-             display_stuff_rtic_rcd]
+             resource-user-struct, blink_rtic, dht_rtic, schedule, serial-dma]
 
         brd: [bluepill, blackpill-stm32f401, weact-stm32g474, devEBox-stm32h750]
 
